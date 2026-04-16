@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeCook - Vibe Coding Project</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cream: #faf6f0;
+      --warm-white: #f5efe6;
+      --terracotta: #c4652e;
+      --terracotta-light: #e07a3a;
+      --ink: #1a1410;
+      --ink-soft: #3d352c;
+      --stone: #8a7e72;
+      --sage: #7a8c6e;
+      --blush: #e8d5c4;
+      --gold: #c9a84c;
+      --radius: 20px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- Grain overlay ---- */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px;
+    }
+
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 32px; }
+
+    /* ---- Typography ---- */
+    .display { font-family: 'Playfair Display', serif; }
+
+    /* =============== HERO =============== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* decorative blobs */
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, rgba(196,101,46,.10) 0%, transparent 70%);
+      top: -80px; right: -120px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(201,168,76,.08) 0%, transparent 70%);
+      bottom: -60px; left: -100px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      border: 1.5px solid var(--terracotta);
+      padding: 6px 20px;
+      border-radius: 999px;
+      margin-bottom: 32px;
+      opacity: 0; animation: fade-up .8s .2s ease forwards;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 4.5rem;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -2px;
+      color: var(--ink);
+      opacity: 0; animation: fade-up .8s .35s ease forwards;
+    }
+    .hero h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--terracotta);
+    }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--stone);
+      max-width: 480px;
+      margin: 20px auto 0;
+      opacity: 0; animation: fade-up .8s .5s ease forwards;
+    }
+
+    .hero-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 36px;
+      padding: 14px 32px;
+      background: var(--ink);
+      color: var(--cream);
+      text-decoration: none;
+      border-radius: 999px;
+      font-size: .9rem;
+      font-weight: 600;
+      letter-spacing: .3px;
+      transition: transform .25s ease, box-shadow .25s ease;
+      opacity: 0; animation: fade-up .8s .65s ease forwards;
+    }
+    .hero-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(26,20,16,.18);
+    }
+    .hero-link svg { width: 16px; height: 16px; }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--stone);
+      font-size: .7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0; animation: fade-up .8s .9s ease forwards;
+    }
+    .scroll-cue .line {
+      width: 1px;
+      height: 40px;
+      background: var(--terracotta);
+      animation: scroll-line 2s ease-in-out infinite;
+      transform-origin: top;
+    }
+    @keyframes scroll-line {
+      0%, 100% { scaleY: .4; opacity: .3; }
+      50% { scaleY: 1; opacity: 1; }
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =============== DIVIDER =============== */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 32px;
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+    .divider .line { flex: 1; height: 1px; background: var(--blush); }
+    .divider .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--terracotta); }
+
+    /* =============== SECTIONS =============== */
+    section { padding: 100px 0; }
+
+    .section-header { margin-bottom: 56px; }
+    .section-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem;
+      font-weight: 900;
+      color: var(--blush);
+      line-height: 1;
+      margin-bottom: -8px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .section-title em { font-style: italic; color: var(--terracotta); font-weight: 400; }
+    .section-lead {
+      color: var(--stone);
+      font-size: 1.05rem;
+      max-width: 540px;
+      margin-top: 12px;
+    }
+
+    /* =============== PROBLEM CARDS =============== */
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .story-card {
+      background: var(--warm-white);
+      border-radius: var(--radius);
+      padding: 32px 28px 28px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+    .story-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--terracotta), var(--gold));
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+    .story-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 48px rgba(26,20,16,.08);
+    }
+    .story-card:hover::before { opacity: 1; }
+
+    .story-card .icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 18px;
+    }
+    .story-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    .story-card p {
+      font-size: .9rem;
+      color: var(--stone);
+      line-height: 1.6;
+    }
+
+    /* =============== FEATURES =============== */
+    .feature-section {
+      background: var(--warm-white);
+      border-radius: 32px;
+      padding: 64px 56px;
+      margin-bottom: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-section::after {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(196,101,46,.04) 0%, transparent 70%);
+      bottom: -80px; right: -80px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .feature-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      color: var(--cream);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .feature-section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    .feature-section > p {
+      color: var(--stone);
+      font-size: .95rem;
+      max-width: 560px;
+      margin-bottom: 36px;
+    }
+
+    /* 3 methods grid */
+    .methods-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .method {
+      background: var(--cream);
+      border-radius: 16px;
+      padding: 28px 24px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .method .media-box {
+      margin-top: auto;
+    }
+    .method-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--blush);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .method h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .method p {
+      font-size: .85rem;
+      color: var(--stone);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .placeholder {
+      border: 2px dashed var(--blush);
+      border-radius: 14px;
+      background: var(--warm-white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 200px;
+      color: var(--stone);
+      font-size: .8rem;
+      transition: border-color .3s ease, background .3s ease;
+    }
+    .placeholder:hover {
+      border-color: var(--terracotta);
+      background: rgba(196,101,46,.03);
+    }
+    .media-box {
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--warm-white);
+      height: 360px;
+    }
+    .media-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 14px;
+    }
+    .media-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: scale-down;
+      display: block;
+      border-radius: 14px;
+      margin: 0 auto;
+    }
+    .media-box-lg {
+      border-radius: 18px;
+      height: 420px;
+    }
+    .media-box-lg img,
+    .media-box-lg video {
+      border-radius: 18px;
+    }
+
+    .placeholder .ph-icon {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--blush);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+
+    /* single feature row */
+    .feature-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .feature-row.reverse { grid-template-columns: 1.2fr 1fr; }
+    .feature-row.reverse .feature-text { order: 2; }
+    .feature-row.reverse .feature-media { order: 1; }
+
+    .feature-text h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    .feature-text p {
+      font-size: .93rem;
+      color: var(--stone);
+      line-height: 1.65;
+    }
+    .feature-text .highlight {
+      display: inline-block;
+      background: linear-gradient(180deg, transparent 55%, rgba(196,101,46,.15) 55%);
+      padding: 0 2px;
+    }
+
+    .placeholder-lg {
+      min-height: 340px;
+      border-radius: 18px;
+    }
+
+    /* =============== FOOTER =============== */
+    footer {
+      text-align: center;
+      padding: 56px 32px;
+      color: var(--stone);
+      font-size: .85rem;
+    }
+    footer a {
+      color: var(--terracotta);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color .2s;
+    }
+    footer a:hover { color: var(--ink); }
+    footer .hearts {
+      font-size: 1.4rem;
+      letter-spacing: 4px;
+      margin-bottom: 12px;
+    }
+
+    /* =============== SCROLL REVEAL =============== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+    .reveal-delay-5 { transition-delay: .5s; }
+
+    /* =============== RESPONSIVE =============== */
+    @media (max-width: 900px) {
+      .story-grid { grid-template-columns: 1fr 1fr; }
+      .methods-row { grid-template-columns: 1fr; }
+      .feature-section { padding: 40px 28px; }
+    }
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 2.6rem; letter-spacing: -1px; }
+      .hero-sub { font-size: 1rem; }
+      .section-num { font-size: 3.5rem; }
+      .section-title { font-size: 1.8rem; }
+      .story-grid { grid-template-columns: 1fr; }
+      .feature-row,
+      .feature-row.reverse { grid-template-columns: 1fr; }
+      .feature-row.reverse .feature-text { order: 1; }
+      .feature-row.reverse .feature-media { order: 2; }
+      .feature-section { border-radius: 20px; padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =============== HERO =============== -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-tag">Vibe Coding Show &amp; Tell</div>
+      <h1>How I Built<br><em>HomeCook</em></h1>
+      <p class="hero-sub">A bilingual recipe app to help my domestic helper cook amazing Chinese food for the family</p>
+      <a class="hero-link" href="https://cookathome.lovable.app/" target="_blank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        cookathome.lovable.app
+      </a>
+    </div>
+    <div class="scroll-cue">
+      <span>Scroll</span>
+      <div class="line"></div>
+    </div>
+  </div>
+
+  <!-- =============== PART 1 =============== -->
+  <div class="divider reveal"><div class="line"></div><div class="dot"></div><div class="line"></div></div>
+
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-num">01</div>
+        <h2 class="section-title">Why I <em>Built</em> This</h2>
+        <p class="section-lead">A new helper, a picky family, and a language gap walked into a kitchen...</p>
+      </div>
+
+      <div class="story-grid">
+        <div class="story-card reveal reveal-delay-1">
+          <div class="icon">🏠</div>
+          <h3>New Helper, New Challenge</h3>
+          <p>I recently hired a domestic helper who worked in Malaysia for 2 years &mdash; but had zero experience serving a Chinese/HK family.</p>
+        </div>
+        <div class="story-card reveal reveal-delay-2">
+          <div class="icon">🥢</div>
+          <h3>Family Has High Standards</h3>
+          <p>My family expects proper Chinese home cooking. "Good enough" is simply not on the menu.</p>
+        </div>
+        <div class="story-card reveal reveal-delay-3">
+          <div class="icon">🗣️</div>
+          <h3>Lost in Translation</h3>
+          <p>She speaks fluent English, but my food vocabulary in English is... limited. How do you explain "蒸水蛋" in English?</p>
+        </div>
+        <div class="story-card reveal reveal-delay-1">
+          <div class="icon">📺</div>
+          <h3>YouTube Rabbit Holes</h3>
+          <p>Searching for cooking videos one by one is a massive time sink. I needed a faster way to generate recipes.</p>
+        </div>
+        <div class="story-card reveal reveal-delay-2">
+          <div class="icon">💬</div>
+          <h3>WhatsApp Chaos</h3>
+          <p>Sending recipes through WhatsApp? Good luck finding that video from 3 weeks ago buried in voice messages.</p>
+        </div>
+        <div class="story-card reveal reveal-delay-3">
+          <div class="icon">📝</div>
+          <h3>Feedback Loop Needed</h3>
+          <p>The helper keeps improving, but we needed a structured place to store ratings and cooking feedback over time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== PART 2 =============== -->
+  <div class="divider reveal"><div class="line"></div><div class="dot"></div><div class="line"></div></div>
+
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-num">02</div>
+        <h2 class="section-title">How I <em>Built</em> It</h2>
+        <p class="section-lead">Vibe-coded with Lovable &mdash; here's a tour of the key features.</p>
+      </div>
+
+      <!-- Feature: Add Recipe -->
+      <div class="feature-section reveal">
+        <div class="feature-label">
+          <span>🍳</span>
+          Feature
+        </div>
+        <h3>Add Recipe &mdash; Three Ways</h3>
+        <p>Family members can add recipes in three different ways. AI handles the heavy lifting and makes everything bilingual automatically.</p>
+
+        <div class="methods-row">
+          <div class="method reveal reveal-delay-1">
+            <div class="method-num">01</div>
+            <h4>Type a Dish Name</h4>
+            <p>Enter a Chinese dish name and AI auto-generates the full recipe &amp; ingredients list in both Chinese and English.</p>
+            <div class="media-box">
+              <video src="method1.mp4" autoplay loop muted playsinline></video>
+            </div>
+          </div>
+          <div class="method reveal reveal-delay-2">
+            <div class="method-num">02</div>
+            <h4>Upload a Cooking Video</h4>
+            <p>Upload a video (e.g. from Redbook) and AI extracts the recipe &amp; ingredients in bilingual format.</p>
+            <div class="media-box">
+              <img src="method2.jpg" alt="Upload cooking video">
+            </div>
+          </div>
+          <div class="method reveal reveal-delay-3">
+            <div class="method-num">03</div>
+            <h4>Paste Long Text</h4>
+            <p>Paste unformatted recipe text and AI reformats it into clean step-by-step instructions with bilingual ingredients.</p>
+            <div class="media-box">
+              <img src="method3.jpg" alt="Paste long text">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature: Homepage -->
+      <div class="feature-section reveal">
+        <div class="feature-label">
+          <span>🏠</span>
+          Feature
+        </div>
+        <h3>Homepage</h3>
+        <p>The main hub where the helper browses, searches, and filters cooking ideas by category and cuisine type.</p>
+
+        <div class="feature-row">
+          <div class="feature-text">
+            <h4>Everything in <span class="highlight">One Place</span></h4>
+            <p>All recipes are organized with search, category filters, and cuisine tags. The helper can quickly find what to cook today &mdash; no more scrolling through chat history.</p>
+          </div>
+          <div class="feature-media">
+            <div class="media-box media-box-lg">
+              <video src="Homepage.mp4" autoplay loop muted playsinline></video>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature: Review -->
+      <div class="feature-section reveal">
+        <div class="feature-label">
+          <span>⭐</span>
+          Feature
+        </div>
+        <h3>Review &amp; Feedback</h3>
+        <p>Family members rate dishes and leave feedback &mdash; type in Chinese, AI makes it bilingual so the helper can read it too.</p>
+
+        <div class="feature-row reverse">
+          <div class="feature-text">
+            <h4><span class="highlight">Continuous</span> Improvement</h4>
+            <p>Upload a dish photo, give it a rating, and write feedback in Chinese. AI translates the review to English so the helper understands exactly what to adjust next time.</p>
+          </div>
+          <div class="feature-media">
+            <div class="media-box media-box-lg">
+              <video src="Review.mp4" autoplay loop muted playsinline></video>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =============== FOOTER =============== -->
+  <footer>
+    <div class="hearts">🍜</div>
+    <p>Built with love &amp; <a href="https://lovable.dev" target="_blank">Lovable</a> &mdash; the ultimate vibe coding companion</p>
+  </footer>
+
+  <!-- =============== JS =============== -->
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
